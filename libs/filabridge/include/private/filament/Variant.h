@@ -50,7 +50,7 @@ struct Variant {
     // MNT: Output depth moments (depth)
     // MOT: Output motion vectors (depth)
     // S2D: Sampler type for shadows (0: samplerShadowArray, 1: sampler2DArray) (standard)
-    // STE: Instanced stereo rendering
+    // STE: Stereo rendering
     //
     //   X: either 1 or 0
     //                            +-----+-----+-----+-----+-----+-----+
@@ -98,7 +98,7 @@ struct Variant {
 
     // when adding more bits, update RenderPass::CommandKey and RenderPass::PrimitiveInfo as needed
     // when adding more bits, update VARIANT_COUNT
-    static constexpr type_t STE   = 0x01; // instanced stereo
+    static constexpr type_t STE   = 0x01; // stereo rendering
     static constexpr type_t SRE   = 0x02; // receives shadows, per renderable
     static constexpr type_t SKN   = 0x04; // GPU skinning and/or morphing
     static constexpr type_t DEP   = 0x08; // depth only variants

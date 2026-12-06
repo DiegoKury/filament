@@ -152,13 +152,7 @@ void FilamentApp2::init() {
     }
 
     Engine::Config engineConfig = {
-#if defined(FILAMENT_SAMPLES_STEREO_TYPE_INSTANCED)
-        .stereoscopicType = Engine::StereoscopicType::INSTANCED,
-#elif defined(FILAMENT_SAMPLES_STEREO_TYPE_MULTIVIEW)
         .stereoscopicType = Engine::StereoscopicType::MULTIVIEW,
-#else
-        .stereoscopicType = Engine::StereoscopicType::NONE,
-#endif
         .stereoscopicEyeCount = (uint8_t) mStereoscopicEyeCount,
         .asynchronousMode = mAsynchronousMode,
     };

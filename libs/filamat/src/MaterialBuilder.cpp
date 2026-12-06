@@ -969,6 +969,13 @@ bool MaterialBuilder::generateShaders(JobSystem& jobSystem, const std::vector<Va
                 }
             }
 
+            // Neither Metal nor WebGPU supports multiview stereo, and Tint rejects MultiView SPIR-V.
+            if (isSurfaceDomain &&
+                    (targetApi == TargetApi::WEBGPU || targetApi == TargetApi::METAL) &&
+                    filament::Variant::isStereoVariant(v.variant)) {
+                continue;
+            }
+
             if (params.featureLevel == FeatureLevel::FEATURE_LEVEL_0 && isSurfaceDomain) {
                 assert_invariant(params.shaderModel == ShaderModel::MOBILE);
                 assert_invariant(params.targetApi == TargetApi::OPENGL);
@@ -1084,8 +1091,6 @@ bool MaterialBuilder::generateShaders(JobSystem& jobSystem, const std::vector<Va
                         .domain = mMaterialDomain,
                         .materialInfo = &info,
                         .hasFramebufferFetch = mEnableFramebufferFetch,
-                        .usesClipDistance = isSurfaceDomain && v.variant.hasStereo() &&
-                                info.stereoscopicType == StereoscopicType::INSTANCED,
                         .glsl = {},
                 };
 
@@ -1376,6 +1381,11 @@ error:
     if (mApiLevel < 1 || mApiLevel > UNSTABLE_MATERIAL_API_LEVEL) {
         LOG(ERROR) << "Error: api level can't be set below 1 or above unstable material level(" <<
                 UNSTABLE_MATERIAL_API_LEVEL << ")";
+        goto error;
+    }
+
+    if (mStereoscopicType == StereoscopicType::INSTANCED) {
+        LOG(ERROR) << "Error: instanced stereoscopic rendering is no longer supported; use multiview.";
         goto error;
     }
 

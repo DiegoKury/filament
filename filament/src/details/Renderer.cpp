@@ -1436,13 +1436,6 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
 
     passBuilder.commandTypeFlags(RenderPass::CommandTypeFlags::COLOR);
 
-
-    // RenderPass::IS_INSTANCED_STEREOSCOPIC only applies to the color pass
-    if (view.hasStereo() &&
-        engine.getConfig().stereoscopicType == StereoscopicType::INSTANCED) {
-        passBuilder.renderFlags(renderFlags | RenderPass::IS_INSTANCED_STEREOSCOPIC);
-    }
-
     // create the pass, which generates all its commands (this is a heavy operation)
     RenderPass const pass{ passBuilder.build(engine, driver) };
 
@@ -1757,7 +1750,6 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
                     colorGradingConfig.asSubpass ||
                     hasScreenSpaceRefraction ||
                     ssReflectionsOptions.enabled))) {
-#ifdef FILAMENT_ENABLE_MULTIVIEW
             if (isRenderingMultiview && !engine.debug.stereo.combine_multiview_images) {
                 // blit() reads and writes a single layer, so multiview needs a blit that copies
                 // every eye's layer. Multiview has no post-processing, so `input` matches `vp`.
@@ -1768,9 +1760,7 @@ void FRenderer::renderJob(DriverApi& driver, LinearAllocatorArena& arena, FView&
                                 .type = SamplerType::SAMPLER_2D_ARRAY,
                                 .format = colorGradingConfig.ldrFormat },
                         view.getColorPassDescriptorSet());
-            } else
-#endif
-            {
+            } else {
                 input = ppm.blit(fg, blendModeTranslucent, input, xvp, {
                                 .width = vp.width, .height = vp.height,
                                 .format = colorGradingConfig.ldrFormat },

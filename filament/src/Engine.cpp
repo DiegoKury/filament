@@ -495,7 +495,10 @@ const Engine::Config& Engine::getConfig() const noexcept {
     return downcast(this)->getConfig();
 }
 
-bool Engine::isStereoSupported(StereoscopicType) const noexcept {
+bool Engine::isStereoSupported(StereoscopicType stereoscopicType) const noexcept {
+    if (stereoscopicType != StereoscopicType::MULTIVIEW) {
+        return false;
+    }
     return downcast(this)->isStereoSupported();
 }
 

@@ -45,7 +45,6 @@
 
 #include <samples/SampleConfig.h>
 
-#include <iostream>
 #include <vector>
 
 using namespace filament;
@@ -323,12 +322,6 @@ samples::SampleParameters createAppParameters() {
 
 #ifndef __ANDROID__
 int main(int argc, char** argv) {
-
-#if !defined(FILAMENT_SAMPLES_STEREO_TYPE_MULTIVIEW)
-    std::cerr << "This sample only works with multiview enabled.\n";
-    exit(1);
-#endif
-
     SampleConfig config;
     config.title = "stereoscopic rendering";
     samples::CommandLineSpecification spec = {

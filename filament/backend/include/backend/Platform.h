@@ -246,7 +246,8 @@ public:
          */
         NONE,
         /**
-         * Stereoscopic rendering is performed using instanced rendering technique.
+         * @deprecated Instanced stereoscopic rendering is no longer supported. Use MULTIVIEW
+         * instead.
          */
         INSTANCED,
         /**

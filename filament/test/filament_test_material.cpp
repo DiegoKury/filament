@@ -1620,6 +1620,7 @@ TEST(Material, BuiltInMaterialsAreAlignedAndParseZeroCopy) {
         { "BLITARRAY", MATERIALS_BLITARRAY_DATA, MATERIALS_BLITARRAY_SIZE },
         { "BLITDEPTH", MATERIALS_BLITDEPTH_DATA, MATERIALS_BLITDEPTH_SIZE },
         { "BLITLOW", MATERIALS_BLITLOW_DATA, MATERIALS_BLITLOW_SIZE },
+        { "BLITMULTIVIEW", MATERIALS_BLITMULTIVIEW_DATA, MATERIALS_BLITMULTIVIEW_SIZE },
         { "CLEARDEPTH", MATERIALS_CLEARDEPTH_DATA, MATERIALS_CLEARDEPTH_SIZE },
         { "DEBUGSHADOWCASCADES", MATERIALS_DEBUGSHADOWCASCADES_DATA,
                 MATERIALS_DEBUGSHADOWCASCADES_SIZE },
@@ -1744,6 +1745,62 @@ TEST(Material, MisalignedStaticMaterialBufferAndDuplicatePendingSpecConstants) {
     engine->destroy(dupMi);
     engine->destroy(srcMi);
     engine->destroy(mat);
+}
+
+TEST(Material, InstancedStereoscopicConfigDisablesStereo) {
+    Engine::Config config{};
+    config.stereoscopicType = Engine::StereoscopicType::INSTANCED;
+    Engine* engine = Engine::Builder()
+                             .backend(Engine::Backend::NOOP)
+                             .config(&config)
+                             .build();
+    ASSERT_NE(engine, nullptr);
+    EXPECT_EQ(engine->getConfig().stereoscopicType, Engine::StereoscopicType::NONE);
+    Engine::destroy(&engine);
+
+    class StereoMockDriver : public MockDriver {
+    public:
+        StereoMockDriver() {
+            using ::testing::_;
+            using ::testing::Return;
+            ON_CALL(*this, getFeatureLevel())
+                    .WillByDefault(Return(backend::FeatureLevel::FEATURE_LEVEL_1));
+            ON_CALL(*this, isStereoSupported()).WillByDefault(Return(true));
+            ON_CALL(*this, isTextureFormatSupported(_)).WillByDefault(Return(true));
+            ON_CALL(*this, isRenderTargetFormatSupported(_)).WillByDefault(Return(true));
+            ON_CALL(*this, isTextureFormatMipmappable(_)).WillByDefault(Return(true));
+            ON_CALL(*this, isTextureFormatFilterable(_)).WillByDefault(Return(true));
+            ON_CALL(*this, getMaxTextureSize(_)).WillByDefault(Return(size_t(2048)));
+            ON_CALL(*this, getMaxUniformBufferSize()).WillByDefault(Return(size_t(65536)));
+            ON_CALL(*this, getUniformBufferOffsetAlignment()).WillByDefault(Return(size_t(256)));
+            ON_CALL(*this, getMaxDrawBuffers()).WillByDefault(Return(uint8_t(4)));
+        }
+        backend::Dispatcher getDispatcher() const noexcept override {
+            return backend::ConcreteDispatcher<StereoMockDriver>::make();
+        }
+    };
+    class StereoMockPlatform : public backend::Platform {
+    public:
+        int getOSVersion() const noexcept override { return 0; }
+        utils::CString getDeviceInfo(DeviceInfoType, backend::Driver*) const override { return {}; }
+        backend::Driver* createDriver(void*, const DriverConfig&) override {
+            return new ::testing::NiceMock<StereoMockDriver>();
+        }
+    };
+
+    StereoMockPlatform stereoPlatform;
+    Engine::Config multiviewConfig{};
+    multiviewConfig.stereoscopicType = Engine::StereoscopicType::MULTIVIEW;
+    Engine* stereoEngine = Engine::Builder()
+                                   .backend(Engine::Backend::NOOP)
+                                   .platform(&stereoPlatform)
+                                   .config(&multiviewConfig)
+                                   .build();
+    ASSERT_NE(stereoEngine, nullptr);
+    EXPECT_TRUE(stereoEngine->isStereoSupported(Engine::StereoscopicType::MULTIVIEW));
+    EXPECT_FALSE(stereoEngine->isStereoSupported(Engine::StereoscopicType::INSTANCED));
+    EXPECT_FALSE(stereoEngine->isStereoSupported(Engine::StereoscopicType::NONE));
+    Engine::destroy(&stereoEngine);
 }
 
 INSTANTIATE_TEST_SUITE_P(MaterialInstanceTest, SpecializedInstanceLifetimeTest,

@@ -165,7 +165,8 @@ public class Engine {
     public enum StereoscopicType {
         /** No stereoscopic rendering */
         NONE,
-        /** Stereoscopic rendering is performed using instanced rendering technique. */
+        /** @deprecated Instanced stereoscopic rendering is no longer supported. Use MULTIVIEW instead. */
+        @Deprecated
         INSTANCED,
         /** Stereoscopic rendering is performed using the multiview feature from the graphics backend. */
         MULTIVIEW;

@@ -319,9 +319,7 @@ static const PostProcessManager::StaticMaterialInfo sMaterialListFeatureLevel0[]
 static const PostProcessManager::StaticMaterialInfo sMaterialList[] = {
         { "blitArray",                  MATERIAL(MATERIALS, BLITARRAY) },
         { "blitDepth",                  MATERIAL(MATERIALS, BLITDEPTH) },
-#ifdef FILAMENT_ENABLE_MULTIVIEW
-        { "blitMultiview",              MATERIAL(MATERIALS, BLITMULTIVIEW_MULTIVIEW) },
-#endif
+        { "blitMultiview",              MATERIAL(MATERIALS, BLITMULTIVIEW) },
         { "clearDepth",                 MATERIAL(MATERIALS, CLEARDEPTH) },
         { "separableGaussianBlur1",     MATERIAL(MATERIALS, SEPARABLEGAUSSIANBLUR),
                 { {"arraySampler", false}, {"componentCount", 1} } },
@@ -3959,7 +3957,6 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::blit(FrameGraph& fg, bool co
     return ppQuadBlit->output;
 }
 
-#ifdef FILAMENT_ENABLE_MULTIVIEW
 FrameGraphId<FrameGraphTexture> PostProcessManager::blitMultiview(FrameGraph& fg,
         bool const translucent, FrameGraphId<FrameGraphTexture> const input,
         FrameGraphTexture::Descriptor const& outDesc,
@@ -4022,7 +4019,6 @@ FrameGraphId<FrameGraphTexture> PostProcessManager::blitMultiview(FrameGraph& fg
 
     return ppQuadBlit->output;
 }
-#endif
 
 FrameGraphId<FrameGraphTexture> PostProcessManager::blitDepth(FrameGraph& fg,
         FrameGraphId<FrameGraphTexture> const input) noexcept {
